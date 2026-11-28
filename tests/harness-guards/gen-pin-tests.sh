@@ -29,6 +29,27 @@ command -v jq >/dev/null 2>&1 || { echo "gen-pin-tests.sh: jq is required" >&2; 
 # in pins.json, and a `$(...)` in a future entry would have gone further than that.
 esc() { printf '%s' "$1" | sed -e 's/[\\`$"]/\\&/g'; }
 
+# Wrap stdin at 90 BYTES, breaking after the last space that fits (what `fold -s -w 90`
+# did when this file was first generated). Done in the shell under LC_ALL=C on purpose:
+# `fold` counts bytes in one implementation and characters in another, so a `why`
+# holding a multi-byte character wrapped differently from one runner image to the next,
+# and the hygiene check that diffs this generator's output went red with no change to
+# pins.json at all. A generator is only deterministic if its line breaks are too.
+wrap90() {
+  local LC_ALL=C line head
+  while IFS= read -r line || [ -n "$line" ]; do
+    while [ "${#line}" -gt 90 ]; do
+      head="${line:0:90}"
+      case "$head" in
+        *" "*) head="${head% *} " ;;
+      esac
+      printf '%s\n' "$head"
+      line="${line:${#head}}"
+    done
+    printf '%s\n' "$line"
+  done
+}
+
 emit_literal_and_regex() {
   jq -c '.pins[] | select(.pin_kind=="literal" or .pin_kind=="regex")' "$PINS" |
   while IFS= read -r entry; do
@@ -47,10 +68,10 @@ emit_literal_and_regex() {
     superseded_by="$(jq -r '.superseded_by // ""' <<<"$entry")"
     superseded_reason="$(jq -r '.superseded_reason // ""' <<<"$entry")"
 
-    printf '%s\n' "$why" | fold -s -w 90 | sed 's/^/# WHY: /'
+    printf '%s\n' "$why" | wrap90 | sed 's/^/# WHY: /'
     if [ -n "$superseded_on" ]; then
-      printf '%s\n' "SUPERSEDED $superseded_on -> $superseded_by" | fold -s -w 90 | sed 's/^/# /'
-      printf '%s\n' "$superseded_reason" | fold -s -w 90 | sed 's/^/# SUPERSEDED: /'
+      printf '%s\n' "SUPERSEDED $superseded_on -> $superseded_by" | wrap90 | sed 's/^/# /'
+      printf '%s\n' "$superseded_reason" | wrap90 | sed 's/^/# SUPERSEDED: /'
     fi
 
     if [ "$kind" = "literal" ]; then
