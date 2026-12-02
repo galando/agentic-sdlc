@@ -1,17 +1,1 @@
-[
-  {
-    "id": 1116229,
-    "package": "vite",
-    "reason": "Path traversal in optimized-deps .map handling (GHSA-4w7w-66w2-5vf9) \u2014 a `vite dev`-server-only request-handling bug. This pipeline never runs `vite dev`; CI only runs `vite build` and `vite preview` against a build already produced from trusted source, and the fix requires a Vite 6+ major bump not yet scheduled."
-  },
-  {
-    "id": 1120784,
-    "package": "vite",
-    "reason": "launch-editor NTLMv2 hash disclosure on Windows (GHSA-v6wh-96g9-6wx3) \u2014 dev-server-only, Windows-only, and triggered by opening a file in an external editor from the dev server's error overlay. This template's CI runs on Linux runners and never starts the dev server."
-  },
-  {
-    "id": 1123525,
-    "package": "vite",
-    "reason": "server.fs.deny bypass on Windows alternate data streams (GHSA-fx2h-pf6j-xcff) \u2014 dev-server-only, Windows-only; same reasoning as 1120784."
-  }
-]
+[]
