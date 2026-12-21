@@ -46,7 +46,7 @@
     <junit-jupiter.version>5.13.4</junit-jupiter.version>
     <maven.compiler.release>17</maven.compiler.release>
     <archunit.version>1.5.0</archunit.version>
-    <cucumber.version>7.34.8</cucumber.version>
+    <cucumber.version>8.1.0</cucumber.version>
 
     <!-- FLOORS:BEGIN backend.mutation.score -->
     <!-- floors.yml says `unset`. PIT's documented "no threshold" IS 0 — which is also
